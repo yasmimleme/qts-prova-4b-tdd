@@ -3,9 +3,12 @@ LIMITE_ATRASO_LEVE = 7
 VALOR_DIARIA_LEVE = 1.50
 VALOR_DIARIA_GRAVE = 3.00
 TAXA_FIXA_GRAVE = 5.00
-DESCONTO_PROFESSOR = 0.50
-DESCONTO_FUNCIONARIO = 0.20
 TETO_MAXIMO_MULTA = 60.00
+
+DESCONTOS_POR_PERFIL = {
+    "professor": 0.50,
+    "funcionario": 0.20
+}
 
 
 def calcular_multa_atraso(dias_atraso: int, perfil_leitor: str = "aluno") -> float:
@@ -18,10 +21,9 @@ def calcular_multa_atraso(dias_atraso: int, perfil_leitor: str = "aluno") -> flo
         valor = (dias_atraso * VALOR_DIARIA_GRAVE) + TAXA_FIXA_GRAVE
 
     perfil = perfil_leitor.strip().lower()
+    desconto = DESCONTOS_POR_PERFIL.get(perfil, 0.0)
 
-    if perfil == "professor":
-        valor *= (1 - DESCONTO_PROFESSOR)
-    elif perfil == "funcionario":
-        valor *= (1 - DESCONTO_FUNCIONARIO)
+    valor *= 1 - desconto
+    valor = min(valor, TETO_MAXIMO_MULTA)
 
-    return round(min(valor, TETO_MAXIMO_MULTA), 2)
+    return round(valor, 2)
